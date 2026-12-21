@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06303f">
+<title>Snorri und der Schatz der Königin Runa – Hörspiel</title>
+<meta name="description" content="Ein Hörspiel für Kinder: Leni und Sofia tauchen mit dem kleinen Kraken Snorri zum Schatz der Königin Runa. Rund 31 Minuten.">
+<meta property="og:title" content="Snorri und der Schatz der Königin Runa">
+<meta property="og:description" content="Ein Hörspiel für Kinder, rund 31 Minuten. Jetzt anhören.">
+<meta property="og:image" content="cover.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="cover.jpg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { --bg:#06303f; --bg2:#0a5568; --kachel:rgba(255,255,255,.08); --text:#eaf8fb; --leise:#9fc9d3; --gold:#ffc94d; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--bg); }
+  body { margin:0; min-height:100vh; color:var(--text);
+         font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%) fixed;
+         padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  main { max-width:520px; margin:0 auto; padding:16px 18px 40px; }
+  .cover { display:block; width:min(100%,44vh); margin:0 auto; aspect-ratio:1; object-fit:cover; border-radius:20px;
+           box-shadow:0 12px 40px rgba(0,0,0,.45); background:#0a5568; }
+  h1 { font-size:1.45rem; line-height:1.2; margin:18px 0 2px; text-align:center; }
+  .sub { text-align:center; color:var(--leise); margin:0 0 18px; font-size:.95rem; }
+  .player { background:var(--kachel); border-radius:18px; padding:16px; position:sticky; top:8px; z-index:5;
+            backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.12); }
+  .jetzt { text-align:center; color:var(--gold); font-weight:600; min-height:1.4em; margin-bottom:8px; }
+  input[type=range] { width:100%; height:36px; accent-color:var(--gold); margin:0; }
+  .zeiten { display:flex; justify-content:space-between; color:var(--leise); font-size:.85rem; font-variant-numeric:tabular-nums; }
+  .knoepfe { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:6px; }
+  button { font:inherit; color:var(--text); background:rgba(255,255,255,.12); border:0; border-radius:50%;
+           width:56px; height:56px; font-size:.8rem; cursor:pointer; touch-action:manipulation; }
+  button:active { transform:scale(.94); }
+  button.play { width:76px; height:76px; background:var(--gold); color:#07303d; font-size:2rem; }
+  button.tempo { width:auto; min-width:56px; padding:0 12px; border-radius:28px; }
+  h2 { font-size:1.05rem; margin:26px 0 8px; }
+  ol { list-style:none; padding:0; margin:0; }
+  li button.kap { width:100%; height:auto; min-height:52px; border-radius:14px; text-align:left; padding:10px 14px;
+                  display:flex; justify-content:space-between; gap:10px; font-size:1rem; margin-bottom:8px; }
+  li button.kap.aktiv { background:rgba(255,201,77,.22); outline:2px solid var(--gold); }
+  .kap small { color:var(--leise); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  footer { margin-top:28px; text-align:center; color:var(--leise); font-size:.8rem; }
+  a { color:var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <img class="cover" src="cover.jpg" alt="Cover: Snorri, Leni und Sofia in einer Luftblase, der Delfin Kaja und der Grönlandhai Gunnar vor der Schatztür" width="900" height="900">
+  <h1>Snorri und der Schatz der Königin Runa</h1>
+  <p class="sub">Ein Hörspiel · rund 31 Minuten</p>
+
+  <section class="player" aria-label="Player">
+    <div class="jetzt" id="jetzt">Bereit</div>
+    <input type="range" id="pos" min="0" max="1" step="0.1" value="0" aria-label="Position">
+    <div class="zeiten"><span id="t0">0:00</span><span id="t1">–:––</span></div>
+    <div class="knoepfe">
+      <button id="zurueck" aria-label="15 Sekunden zurück">−15</button>
+      <button id="play" class="play" aria-label="Abspielen">▶</button>
+      <button id="vor" aria-label="15 Sekunden vor">+15</button>
+      <button id="tempo" class="tempo" aria-label="Geschwindigkeit">1×</button>
+    </div>
+  </section>
+
+  <h2>Kapitel</h2>
+  <ol id="kapitel"></ol>
+
+  <footer>Sprecherstimmen und Musik sind KI-erzeugt.<br>Mit Kopfhörern oder gutem Lautsprecher hören macht mehr Spaß.</footer>
+</main>
+
+<audio id="a" src="snorri-hoerspiel.mp3" preload="metadata"></audio>
+
+<script>
+const KAPITEL = [
+  ["Zwischen den Jahren", 0],
+  ["Lichter über dem Fjord", 289.7],
+  ["Abtauchen", 621.7],
+  ["Kaja", 812.2],
+  ["Der schlafende Gunnar", 995.1],
+  ["Die Kuppelhöhle", 1170.1],
+  ["Die Tür", 1330.2],
+  ["Zurück an Deck", 1519.1],
+  ["Der nächste Morgen", 1673.0]
+];
+const TITEL = "Snorri und der Schatz der Königin Runa";
+const a = document.getElementById("a"), $ = id => document.getElementById(id);
+const pos = $("pos"), play = $("play"), jetzt = $("jetzt");
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+const KEY = "snorri-pos";
+let ziehen = false;
+
+const liste = $("kapitel");
+KAPITEL.forEach(([name, t], i) => {
+  const li = document.createElement("li"), b = document.createElement("button");
+  b.className = "kap";
+  b.innerHTML = `<span>${i+1}. ${name}</span><small>${fmt(t)}</small>`;
+  b.onclick = () => { a.currentTime = t; a.play(); };
+  li.appendChild(b); liste.appendChild(li);
+});
+const knoepfe = [...liste.querySelectorAll(".kap")];
+
+function kapitelNr(t) { let n = 0; KAPITEL.forEach(([_, s], i) => { if (t >= s - 0.3) n = i; }); return n; }
+
+function anzeige() {
+  const t = a.currentTime, n = kapitelNr(t);
+  if (!ziehen) pos.value = t;
+  $("t0").textContent = fmt(t);
+  $("t1").textContent = isFinite(a.duration) ? "−" + fmt(a.duration - t) : "–:––";
+  jetzt.textContent = (t > 0 || !a.paused) ? `${n+1}. ${KAPITEL[n][0]}` : "Bereit";
+  knoepfe.forEach((b, i) => b.classList.toggle("aktiv", i === n && (t > 0 || !a.paused)));
+}
+
+a.addEventListener("loadedmetadata", () => {
+  pos.max = a.duration;
+  const gespeichert = parseFloat(localStorage.getItem(KEY));
+  if (gespeichert > 5 && gespeichert < a.duration - 10) a.currentTime = gespeichert;
+  anzeige();
+});
+a.addEventListener("timeupdate", () => {
+  anzeige();
+  if (!ziehen && a.currentTime > 5) localStorage.setItem(KEY, a.currentTime);
+  if ("mediaSession" in navigator && isFinite(a.duration))
+    try { navigator.mediaSession.setPositionState({duration:a.duration, position:a.currentTime, playbackRate:a.playbackRate}); } catch(e) {}
+});
+a.addEventListener("play",  () => { play.textContent = "⏸"; play.setAttribute("aria-label","Pause"); });
+a.addEventListener("pause", () => { play.textContent = "▶"; play.setAttribute("aria-label","Abspielen"); });
+a.addEventListener("ended", () => { localStorage.removeItem(KEY); a.currentTime = 0; });
+
+play.onclick = () => a.paused ? a.play() : a.pause();
+$("zurueck").onclick = () => a.currentTime = Math.max(0, a.currentTime - 15);
+$("vor").onclick = () => a.currentTime = Math.min(a.duration || 1e9, a.currentTime + 15);
+pos.addEventListener("input", () => { ziehen = true; $("t0").textContent = fmt(pos.value); });
+pos.addEventListener("change", () => { a.currentTime = parseFloat(pos.value); ziehen = false; });
+
+const TEMPI = [1, 0.9, 1.1];
+let ti = 0;
+$("tempo").onclick = () => { ti = (ti + 1) % TEMPI.length; a.playbackRate = TEMPI[ti]; $("tempo").textContent = TEMPI[ti] + "×"; };
+
+if ("mediaSession" in navigator) {
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: TITEL, artist: "Hörspiel", album: "Hörspiel",
+    artwork: [{ src: "cover.jpg", sizes: "900x900", type: "image/jpeg" }]
+  });
+  navigator.mediaSession.setActionHandler("play", () => a.play());
+  navigator.mediaSession.setActionHandler("pause", () => a.pause());
+  navigator.mediaSession.setActionHandler("seekbackward", () => a.currentTime = Math.max(0, a.currentTime - 15));
+  navigator.mediaSession.setActionHandler("seekforward", () => a.currentTime += 15);
+  navigator.mediaSession.setActionHandler("seekto", e => a.currentTime = e.seekTime);
+  navigator.mediaSession.setActionHandler("previoustrack", () => a.currentTime = KAPITEL[Math.max(0, kapitelNr(a.currentTime - 3) - (a.currentTime - KAPITEL[kapitelNr(a.currentTime)][1] > 3 ? 0 : 1))][1]);
+  navigator.mediaSession.setActionHandler("nexttrack", () => { const n = kapitelNr(a.currentTime); if (n < KAPITEL.length - 1) a.currentTime = KAPITEL[n+1][1]; });
+}
+</script>
+</body>
+</html>
